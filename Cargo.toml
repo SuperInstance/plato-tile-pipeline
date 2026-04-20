@@ -2,7 +2,7 @@
 name = "plato-tile-pipeline"
 version = "0.1.0"
 edition = "2021"
-description = "One-call tile processing — validate, score, store, search, rank in a single pipeline step"
+description = "One-call tile processing facade — validate, score, store, search, rank in a single step"
 license = "MIT"
 repository = "https://github.com/SuperInstance/plato-tile-pipeline"
 readme = "README.md"

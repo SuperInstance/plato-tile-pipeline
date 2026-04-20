@@ -1,0 +1,6 @@
+[package]
+name = "plato-tile-pipeline"
+version = "0.1.0"
+edition = "2021"
+description = "One-call tile processing — validate, score, store, search, rank in a single pipeline step"
+license = "MIT"

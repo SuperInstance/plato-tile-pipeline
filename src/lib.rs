@@ -133,7 +133,8 @@ impl TilePipeline {
     pub fn process(&mut self, tiles: &[RawTile], query: &str) -> PipelineResult {
         let mut accepted: Vec<ProcessedTile> = Vec::new();
         let mut rejected: Vec<RejectedTile> = Vec::new();
-        let mut domains: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        let mut domains: std::collections::HashMap<String, usize> =
+            std::collections::HashMap::new();
 
         for tile in tiles {
             // Validate
@@ -184,11 +185,8 @@ impl TilePipeline {
         }
 
         // Rank: sort by score descending
-        let mut ranked: Vec<ProcessedTile> = accepted
-            .iter()
-            .filter(|t| t.score > 0.0)
-            .cloned()
-            .collect();
+        let mut ranked: Vec<ProcessedTile> =
+            accepted.iter().filter(|t| t.score > 0.0).cloned().collect();
         ranked.sort_by(|a, b| {
             b.score
                 .partial_cmp(&a.score)
@@ -266,8 +264,15 @@ impl TilePipeline {
     }
 }
 
+impl Default for TilePipeline {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 // --- Helper for tests ---
 
+#[cfg(test)]
 fn raw(id: &str, q: &str, a: &str, d: &str, c: f64) -> RawTile {
     RawTile {
         id: id.into(),
@@ -303,7 +308,13 @@ mod tests {
     #[test]
     fn test_rejects_low_confidence() {
         let mut p = TilePipeline::new();
-        let tiles = vec![raw("t1", "A question that is valid", "An answer that is valid too", "x", 0.1)];
+        let tiles = vec![raw(
+            "t1",
+            "A question that is valid",
+            "An answer that is valid too",
+            "x",
+            0.1,
+        )];
         let r = p.process(&tiles, "test");
         assert_eq!(r.summary.rejected_count, 1);
         assert_eq!(r.summary.accepted_count, 0);
@@ -321,7 +332,13 @@ mod tests {
     #[test]
     fn test_rejects_empty_domain() {
         let mut p = TilePipeline::new();
-        let tiles = vec![raw("t1", "Valid question content here", "Valid answer content here", "", 0.9)];
+        let tiles = vec![raw(
+            "t1",
+            "Valid question content here",
+            "Valid answer content here",
+            "",
+            0.9,
+        )];
         let r = p.process(&tiles, "test");
         assert_eq!(r.summary.rejected_count, 1);
         assert!(r.rejected[0].reasons.iter().any(|s| s.contains("domain")));
@@ -333,10 +350,16 @@ mod tests {
         let tiles = vec![
             raw("t1", "What is flux?", "Bytecode runtime.", "flux", 0.8),
             raw("t2", "What is fishing?", "Catching fish.", "fishing", 0.9),
-            raw("t3", "What is constraint theory?", "Geometric snapping.", "ct", 0.9),
+            raw(
+                "t3",
+                "What is constraint theory?",
+                "Geometric snapping.",
+                "ct",
+                0.9,
+            ),
         ];
         let r = p.process(&tiles, "constraint theory geometric");
-        assert!(r.ranked.len() >= 1);
+        assert!(!r.ranked.is_empty());
         assert_eq!(r.ranked[0].id, "t3");
         assert_eq!(r.ranked[0].rank, 1);
     }
@@ -374,7 +397,10 @@ mod tests {
                 raw(
                     &format!("t{}", i),
                     &format!("Question number {} about PLATO tiles and rooms", i),
-                    &format!("Answer number {} describing the PLATO framework architecture", i),
+                    &format!(
+                        "Answer number {} describing the PLATO framework architecture",
+                        i
+                    ),
                     "plato",
                     0.5 + (i as f64) * 0.05,
                 )
